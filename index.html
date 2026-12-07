@@ -98,10 +98,10 @@
 
 <script>
   // ==========================================
-  // KONFIGURASI (SUDAH DIISI)
+  // KONFIGURASI (SUDAH DIISI OTOMATIS)
   // ==========================================
   const BREVO_API_KEY = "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";
-  const SENDER_EMAIL = "emailpengirim@gmail.com"; // <--- GANTI INI PAKE EMAIL REDZ YANG DI BREVO
+  const SENDER_EMAIL = "rizkiawaludin808@gmail.com"; // UDAH EMAIL REDZ
   const SENDER_NAME = "Panel Zero";
   // ==========================================
 
@@ -195,7 +195,8 @@
         alert(`SUKSES! Unchek VIP telah dikirim ke ${email}. Silakan cek inbox.`);
         document.getElementById('qrisModal').style.display = 'none';
       } else {
-        alert("Gagal mengirim email. Cek API Key Brevo.");
+        const err = await response.json();
+        alert("Gagal mengirim email: " + err.message);
       }
     } catch(e) {
       alert("Error: " + e.message);
