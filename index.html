@@ -28,6 +28,10 @@
   .header { text-align: center; margin-bottom: 24px; }
   .header h1 { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); }
   .header p { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; text-shadow: 0 0 5px #000; }
+  
+  /* TOMBOL LOGIN DEWA */
+  .login-link { display: inline-block; margin-top: 12px; color: var(--primary); font-size: 11px; text-decoration: none; border: 1px solid var(--primary); padding: 6px 12px; border-radius: 20px; transition: 0.3s; }
+  .login-link:hover { background: var(--primary); color: #000; }
 
   .card { background: var(--card-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.4); margin-bottom: 16px; }
   .card h3 { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 5px #000; }
@@ -64,6 +68,7 @@
   <div class="header">
     <h1>PANEL ZERO</h1>
     <p>Auto-Delivery Unchek</p>
+    <a href="login.html" class="login-link">🔐 Login Dewa</a>
   </div>
 
   <div class="card">
@@ -101,7 +106,7 @@
   // KONFIGURASI (SUDAH DIISI OTOMATIS)
   // ==========================================
   const BREVO_API_KEY = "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";
-  const SENDER_EMAIL = "rizkiawaludin808@gmail.com"; // UDAH EMAIL REDZ
+  const SENDER_EMAIL = "rizkiawaludin808@gmail.com"; 
   const SENDER_NAME = "Panel Zero";
   // ==========================================
 
@@ -195,11 +200,11 @@
         alert(`SUKSES! Unchek VIP telah dikirim ke ${email}. Silakan cek inbox.`);
         document.getElementById('qrisModal').style.display = 'none';
       } else {
-        const err = await response.json();
-        alert("Gagal mengirim email: " + err.message);
+        const errData = await response.json();
+        alert("Gagal Brevo: " + errData.message);
       }
     } catch(e) {
-      alert("Error: " + e.message);
+      alert("Error Jaringan: " + e.message);
     } finally {
       btn.disabled = false;
       btn.innerText = "Saya Sudah Bayar";
