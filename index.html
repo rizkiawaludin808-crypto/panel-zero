@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Panel Zero</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!-- SCRIPT DOKU JOKUL (UNTUK NANTI) -->
+<!-- SCRIPT DOKU JOKUL -->
 <script src="https://sandbox.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"></script>
 <style>
   :root {
@@ -18,20 +18,16 @@
   body { 
     background-color: var(--bg); color: var(--text-main); min-height: 100vh; 
     display: flex; justify-content: center; padding: 16px; position: relative; overflow-x: hidden;
-    background-image: url('bg-zero.jpg'); 
-    background-size: cover; background-position: center; background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-image: url('bg-zero.jpg'); background-size: cover; background-position: center; background-attachment: fixed;
   }
-  
   body::before { content: ''; position: fixed; inset: 0; background: rgba(5, 5, 5, 0.6); z-index: -1; backdrop-filter: blur(5px); }
 
   .container { width: 100%; max-width: 420px; z-index: 1; padding: 20px 0 80px 0; }
-
   .header { text-align: center; margin-bottom: 24px; }
   .header h1 { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); }
   .header p { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; text-shadow: 0 0 5px #000; }
 
-  .card { background: var(--card-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.4); margin-bottom: 16px; }
+  .card { background: var(--card-bg); backdrop-filter: blur(15px); border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.4); margin-bottom: 16px; }
   .card h3 { font-size: 14px; font-weight: 700; color: var(--text-main); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; text-shadow: 0 0 5px #000; }
   .card h3 span { color: var(--primary); }
 
@@ -54,7 +50,6 @@
 
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
   .modal-content { background: rgba(20, 20, 25, 0.9); border: 1px solid var(--border); border-radius: 24px; padding: 32px 24px; max-width: 340px; width: 90%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-  .qr-image { width: 100%; max-width: 220px; border-radius: 12px; margin: 16px 0; background: #fff; padding: 10px; }
   .total-bayar { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
 </style>
 </head>
@@ -83,39 +78,37 @@
   </div>
 </div>
 
+<!-- MODAL PEMBAYARAN -->
 <div class="modal" id="qrisModal">
   <div class="modal-content">
     <h3 style="color:var(--primary); font-size: 18px; margin-bottom: 8px;">Pembayaran</h3>
-    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Scan QRIS di bawah sesuai nominal</p>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Pilih metode pembayaran</p>
     
     <div class="total-bayar" id="displayTotal">Rp 0</div>
-    <img src="qris-zero.jpg" alt="QRIS Panel Zero" class="qr-image" onerror="this.src='https://via.placeholder.com/220x220?text=QRIS+Belum+Diupload'">
     
-    <p style="font-size: 11px; color: var(--danger); margin-bottom: 16px;">*Setelah bayar, klik tombol di bawah.</p>
-    
-    <button class="btn-order" id="btnKonfirmasi" onclick="konfirmasiBayar()">Saya Sudah Bayar</button>
+    <button class="btn-order" id="btnDoku" onclick="bayarDoku()" style="margin-bottom: 10px;">Bayar via DOKU</button>
+    <button class="btn-order" id="btnKonfirmasi" onclick="konfirmasiBayar()">Saya Sudah Bayar (Manual)</button>
     <button style="width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 12px; border-radius: 12px; margin-top: 10px; cursor: pointer;" onclick="document.getElementById('qrisModal').style.display='none'">Batal</button>
   </div>
 </div>
 
 <script>
   // ==========================================
-  // KONFIGURASI (SUDAH DIISI OTOMATIS)
+  // KONFIGURASI REDZ
   // ==========================================
-  const BREVO_API_KEY = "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";
+  const BREVO_API_KEY = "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";
   const SENDER_EMAIL = "rizkiawaludin808@gmail.com"; 
   const SENDER_NAME = "Panel Zero";
-  
-  // DOKU CONFIG
   const DOKU_CLIENT_ID = "BRN-0215-1796946090001";
   // ==========================================
 
+  // HARGA UDAH DIUBAH MULAI 15K
   const paketData = [
-    { harga: "10K", nominal: 10000, desc: "100+ RESS VIP", bonus: "" },
     { harga: "15K", nominal: 15000, desc: "150+ RESS VIP", bonus: "" },
     { harga: "20K", nominal: 20000, desc: "200+ RESS VIP", bonus: "" },
     { harga: "25K", nominal: 25000, desc: "250+ RESS VIP", bonus: "" },
     { harga: "30K", nominal: 30000, desc: "300+ RESS VIP", bonus: "" },
+    { harga: "35K", nominal: 35000, desc: "350+ RESS VIP", bonus: "" },
     { harga: "40K", nominal: 40000, desc: "400+ RESS VIP", bonus: "" },
     { harga: "50K", nominal: 50000, desc: "550+ RESS VIP", bonus: "" },
     { harga: "60K", nominal: 60000, desc: "650+ RESS VIP", bonus: "" },
@@ -162,6 +155,7 @@
     document.getElementById('qrisModal').style.display = 'flex';
   }
 
+  // FUNGSI MANUAL (Kirim Brevo)
   async function konfirmasiBayar() {
     const btn = document.getElementById('btnKonfirmasi');
     const email = document.getElementById('targetEmail').value;
@@ -170,50 +164,72 @@
     btn.innerText = "Memproses...";
 
     try {
-      // 1. Kirim Email via Brevo
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
-        headers: {
-          'accept': 'application/json',
-          'api-key': BREVO_API_KEY,
-          'content-type': 'application/json'
-        },
+        headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
         body: JSON.stringify({
           sender: { name: SENDER_NAME, email: SENDER_EMAIL },
           to: [{ email: email }],
           subject: `Pesanan Anda: ${selectedPaket.desc}`,
           htmlContent: `
-            <h2>Terima Kasih Telah Order!</h2>
-            <p>Berikut adalah akun <b>Unchek VIP</b> Anda (${selectedPaket.desc}):</p>
+            <h2>Terima Kasih!</h2>
+            <p>Unchek VIP Anda (${selectedPaket.desc}):</p>
             <ul>
               <li>Email: user${Math.floor(Math.random()*9999)}@gmail.com</li>
-              <li>Password: password${Math.floor(Math.random()*9999)}</li>
+              <li>Password: pass${Math.floor(Math.random()*9999)}</li>
             </ul>
-            ${selectedPaket.bonus ? `<p><b>Bonus Anda:</b> ${selectedPaket.bonus}</p>` : ''}
-            <p>Silakan login dan nikmati akses VIP.</p>
-            <br>
-            <p>Salam,<br>Panel Zero</p>
+            ${selectedPaket.bonus ? `<p>Bonus: ${selectedPaket.bonus}</p>` : ''}
           `
         })
       });
 
       if(response.ok) {
-        alert(`SUKSES! Unchek VIP telah dikirim ke ${email}. Silakan cek inbox.`);
+        alert(`SUKSES! Cek inbox ${email}.`);
         document.getElementById('qrisModal').style.display = 'none';
-        
-        // 2. LOGIKA DOKU (Simulasi)
-        // Nanti di sini bakal manggil backend buat bikin invoice DOKU
-        console.log("DOKU Client ID:", DOKU_CLIENT_ID);
-        
       } else {
-        const errData = await response.json();
-        alert("Gagal Brevo: " + errData.message);
+        const err = await response.json();
+        alert("Gagal Brevo: " + err.message);
+      }
+    } catch(e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Saya Sudah Bayar (Manual)";
+    }
+  }
+
+  // FUNGSI DOKU (Otomatis)
+  async function bayarDoku() {
+    const btn = document.getElementById('btnDoku');
+    const email = document.getElementById('targetEmail').value;
+    
+    btn.disabled = true;
+    btn.innerText = "Membuka DOKU...";
+
+    try {
+      const response = await fetch('/api/doku', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoice_number: "INV-" + Date.now(),
+          amount: selectedPaket.nominal,
+          customer_name: "Pembeli",
+          customer_email: email
+        })
+      });
+
+      const data = await response.json();
+      
+      if(data.response && data.response.payment.url) {
+        loadJokulCheckout(data.response.payment.url); 
+      } else {
+        alert("DOKU Error: " + (data.error || "Gagal dapet link"));
       }
     } catch(e) {
       alert("Error Jaringan: " + e.message);
     } finally {
       btn.disabled = false;
-      btn.innerText = "Saya Sudah Bayar";
+      btn.innerText = "Bayar via DOKU";
     }
   }
 </script>
