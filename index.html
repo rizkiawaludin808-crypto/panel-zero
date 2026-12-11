@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Panel Zero</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!-- SCRIPT DOKU JOKUL -->
 <script src="https://sandbox.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"></script>
 <style>
   :root {
     --bg: #050505; --card-bg: rgba(15, 15, 20, 0.4);
     --border: rgba(255, 255, 255, 0.15); --primary: #e5b87f; --primary-glow: rgba(229, 184, 127, 0.4);
-    --text-main: #ffffff; --text-muted: #a1a1aa; --success: #10b981; --danger: #ef4444; --wa: #25D366;
+    --text-main: #ffffff; --text-muted: #a1a1aa; --success: #10b981; --danger: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
   
@@ -51,11 +50,17 @@
   .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
   .modal-content { background: rgba(20, 20, 25, 0.9); border: 1px solid var(--border); border-radius: 24px; padding: 32px 24px; max-width: 340px; width: 90%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
   .total-bayar { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+
+  /* FAKE NOTIF */
+  .fake-notif { position: fixed; bottom: 80px; left: 16px; background: rgba(20,20,25,0.95); backdrop-filter: blur(10px); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 10px 14px; border-radius: 8px; font-size: 11px; z-index: 100; transform: translateX(-150%); transition: transform 0.5s ease; display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+  .fake-notif.show { transform: translateX(0); }
+  .fake-notif-icon { background: var(--primary); color: #000; width: 30px; height: 30px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; }
 </style>
 </head>
 <body>
 
 <audio id="bgMusic" loop><source src="lagu-zero.mp3" type="audio/mpeg"></audio>
+<div id="notifContainer"></div>
 
 <div class="container">
   <div class="header">
@@ -82,12 +87,11 @@
 <div class="modal" id="qrisModal">
   <div class="modal-content">
     <h3 style="color:var(--primary); font-size: 18px; margin-bottom: 8px;">Pembayaran</h3>
-    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Pilih metode pembayaran</p>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Klik tombol di bawah untuk membayar via DOKU.</p>
     
     <div class="total-bayar" id="displayTotal">Rp 0</div>
     
     <button class="btn-order" id="btnDoku" onclick="bayarDoku()" style="margin-bottom: 10px;">Bayar via DOKU</button>
-    <button class="btn-order" id="btnKonfirmasi" onclick="konfirmasiBayar()">Saya Sudah Bayar (Manual)</button>
     <button style="width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 12px; border-radius: 12px; margin-top: 10px; cursor: pointer;" onclick="document.getElementById('qrisModal').style.display='none'">Batal</button>
   </div>
 </div>
@@ -102,22 +106,22 @@
   const DOKU_CLIENT_ID = "BRN-0215-1796946090001";
   // ==========================================
 
-  // HARGA UDAH DIUBAH MULAI 15K
+  // HARGA NAIK 5K
   const paketData = [
-    { harga: "15K", nominal: 15000, desc: "150+ RESS VIP", bonus: "" },
-    { harga: "20K", nominal: 20000, desc: "200+ RESS VIP", bonus: "" },
-    { harga: "25K", nominal: 25000, desc: "250+ RESS VIP", bonus: "" },
-    { harga: "30K", nominal: 30000, desc: "300+ RESS VIP", bonus: "" },
-    { harga: "35K", nominal: 35000, desc: "350+ RESS VIP", bonus: "" },
-    { harga: "40K", nominal: 40000, desc: "400+ RESS VIP", bonus: "" },
-    { harga: "50K", nominal: 50000, desc: "550+ RESS VIP", bonus: "" },
-    { harga: "60K", nominal: 60000, desc: "650+ RESS VIP", bonus: "" },
-    { harga: "70K", nominal: 70000, desc: "750+ RESS VIP", bonus: "" },
-    { harga: "80K", nominal: 80000, desc: "900+ RESS VIP", bonus: "" },
-    { harga: "90K", nominal: 90000, desc: "1100+ RESS VIP", bonus: "" },
-    { harga: "100K", nominal: 100000, desc: "1500+ RESS VIP", bonus: "+ FREE PANEL JASTEB" },
-    { harga: "150K", nominal: 150000, desc: "2000+ RESS VIP", bonus: "+ FREE PANEL JASTEB + BOT WA" },
-    { harga: "200K", nominal: 200000, desc: "3000+ RESS VIP", bonus: "+ FREE PANEL JASTEB + BOT WA + RESELLER" }
+    { harga: "15K", nominal: 15000, desc: "100+ RESS VIP", bonus: "" },
+    { harga: "20K", nominal: 20000, desc: "150+ RESS VIP", bonus: "" },
+    { harga: "25K", nominal: 25000, desc: "200+ RESS VIP", bonus: "" },
+    { harga: "30K", nominal: 30000, desc: "250+ RESS VIP", bonus: "" },
+    { harga: "35K", nominal: 35000, desc: "300+ RESS VIP", bonus: "" },
+    { harga: "45K", nominal: 45000, desc: "400+ RESS VIP", bonus: "" },
+    { harga: "55K", nominal: 55000, desc: "550+ RESS VIP", bonus: "" },
+    { harga: "65K", nominal: 65000, desc: "650+ RESS VIP", bonus: "" },
+    { harga: "75K", nominal: 75000, desc: "750+ RESS VIP", bonus: "" },
+    { harga: "85K", nominal: 85000, desc: "900+ RESS VIP", bonus: "" },
+    { harga: "95K", nominal: 95000, desc: "1100+ RESS VIP", bonus: "" },
+    { harga: "105K", nominal: 105000, desc: "1500+ RESS VIP", bonus: "+ FREE PANEL JASTEB" },
+    { harga: "155K", nominal: 155000, desc: "2000+ RESS VIP", bonus: "+ FREE PANEL JASTEB + BOT WA" },
+    { harga: "205K", nominal: 205000, desc: "3000+ RESS VIP", bonus: "+ FREE PANEL JASTEB + BOT WA + RESELLER" }
   ];
 
   let selectedPaket = null;
@@ -141,10 +145,34 @@
     listEl.appendChild(div);
   });
 
+  // AUDIO AUTOPLAY
   const music = document.getElementById('bgMusic');
   document.body.addEventListener('click', () => { 
     if (music.paused) { music.play().catch(e => console.log(e)); } 
   }, { once: true });
+
+  // FITUR FAKE NOTIF
+  const fakeNames = ["Budi", "Siti", "Andi", "Rina", "Joko", "Dewi", "Agus", "Putri", "Fajar", "Lestari"];
+  const fakeCities = ["Jakarta", "Surabaya", "Bandung", "Medan", "Semarang", "Makassar"];
+  
+  function showFakeNotif() {
+    const name = fakeNames[Math.floor(Math.random() * fakeNames.length)];
+    const city = fakeCities[Math.floor(Math.random() * fakeCities.length)];
+    const time = Math.floor(Math.random() * 5) + 1;
+    
+    const notif = document.createElement('div');
+    notif.className = 'fake-notif';
+    notif.innerHTML = `
+      <div class="fake-notif-icon">🛒</div>
+      <div><b>${name}</b> (${city}) baru saja order, ${time} menit lalu.</div>
+    `;
+    
+    document.getElementById('notifContainer').appendChild(notif);
+    setTimeout(() => notif.classList.add('show'), 100);
+    setTimeout(() => { notif.classList.remove('show'); setTimeout(() => notif.remove(), 500); }, 5000);
+  }
+  setInterval(showFakeNotif, 15000); 
+  setTimeout(showFakeNotif, 3000);
 
   function prosesOrder() {
     const email = document.getElementById('targetEmail').value;
@@ -153,49 +181,6 @@
 
     document.getElementById('displayTotal').innerText = "Rp " + selectedPaket.nominal.toLocaleString('id-ID');
     document.getElementById('qrisModal').style.display = 'flex';
-  }
-
-  // FUNGSI MANUAL (Kirim Brevo)
-  async function konfirmasiBayar() {
-    const btn = document.getElementById('btnKonfirmasi');
-    const email = document.getElementById('targetEmail').value;
-    
-    btn.disabled = true;
-    btn.innerText = "Memproses...";
-
-    try {
-      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-        method: 'POST',
-        headers: { 'accept': 'application/json', 'api-key': BREVO_API_KEY, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          sender: { name: SENDER_NAME, email: SENDER_EMAIL },
-          to: [{ email: email }],
-          subject: `Pesanan Anda: ${selectedPaket.desc}`,
-          htmlContent: `
-            <h2>Terima Kasih!</h2>
-            <p>Unchek VIP Anda (${selectedPaket.desc}):</p>
-            <ul>
-              <li>Email: user${Math.floor(Math.random()*9999)}@gmail.com</li>
-              <li>Password: pass${Math.floor(Math.random()*9999)}</li>
-            </ul>
-            ${selectedPaket.bonus ? `<p>Bonus: ${selectedPaket.bonus}</p>` : ''}
-          `
-        })
-      });
-
-      if(response.ok) {
-        alert(`SUKSES! Cek inbox ${email}.`);
-        document.getElementById('qrisModal').style.display = 'none';
-      } else {
-        const err = await response.json();
-        alert("Gagal Brevo: " + err.message);
-      }
-    } catch(e) {
-      alert("Error: " + e.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "Saya Sudah Bayar (Manual)";
-    }
   }
 
   // FUNGSI DOKU (Otomatis)
@@ -223,7 +208,10 @@
       if(data.response && data.response.payment.url) {
         loadJokulCheckout(data.response.payment.url); 
       } else {
-        alert("DOKU Error: " + (data.error || "Gagal dapet link"));
+        // Nampilin error DOKU dengan bener
+        let errMsg = data.error;
+        if (typeof errMsg === 'object') errMsg = JSON.stringify(errMsg);
+        alert("DOKU Error: " + (errMsg || "Gagal dapet link"));
       }
     } catch(e) {
       alert("Error Jaringan: " + e.message);
