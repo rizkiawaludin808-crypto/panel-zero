@@ -83,7 +83,7 @@
   </div>
 </div>
 
-<!-- MODAL PEMBAYARAN -->
+<!-- MODAL PEMBAYARAN DOKU -->
 <div class="modal" id="qrisModal">
   <div class="modal-content">
     <h3 style="color:var(--primary); font-size: 18px; margin-bottom: 8px;">Pembayaran</h3>
@@ -103,7 +103,6 @@
   const BREVO_API_KEY = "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";
   const SENDER_EMAIL = "rizkiawaludin808@gmail.com"; 
   const SENDER_NAME = "Panel Zero";
-  const DOKU_CLIENT_ID = "BRN-0215-1796946090001";
   // ==========================================
 
   // HARGA NAIK 5K
@@ -208,7 +207,6 @@
       if(data.response && data.response.payment.url) {
         loadJokulCheckout(data.response.payment.url); 
       } else {
-        // Nampilin error DOKU dengan bener
         let errMsg = data.error;
         if (typeof errMsg === 'object') errMsg = JSON.stringify(errMsg);
         alert("DOKU Error: " + (errMsg || "Gagal dapet link"));
