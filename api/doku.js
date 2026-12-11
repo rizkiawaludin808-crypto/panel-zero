@@ -6,25 +6,24 @@ export default async function handler(req, res) {
   const { invoice_number, amount, customer_name, customer_email } = req.body;
 
   // ==========================================
-  // KONFIGURASI DOKU REDZ
+  // KONFIGURASI DOKU REDZ (UPDATED)
   // ==========================================
   const CLIENT_ID = "BRN-0215-1796946090001";
-  const SECRET_KEY = "doku_key_1db3dd0d1e0b4c3eba248c37e8987cb3";
-  const DOKU_URL = "https://api-sandbox.doku.com/checkout/v1/payment";
+  const SECRET_KEY = "doku_key_c5a782cf1b854a86891d29a3df5bf1cb"; 
+  const DOKU_URL = "https://api-sandbox.doku.com/checkout/v1/payment"; 
+  const targetPath = "/checkout/v1/payment";
   // ==========================================
 
   try {
     const requestId = crypto.randomUUID();
     const requestTimestamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-    const targetPath = "/checkout/v1/payment";
 
-    // 1. Bikin Payload
     const payload = {
       order: {
         invoice_number: invoice_number,
         amount: parseInt(amount),
         currency: "IDR",
-        callback_url: "https://panel-zero-redz.vercel.app/api/webhook-doku" // Ganti link Vercel Redz
+        callback_url: "https://panel-zero-two.vercel.app/api/webhook-doku" // Ganti link Vercel Redz
       },
       payment: {
         payment_due_date: 60,
@@ -38,11 +37,9 @@ export default async function handler(req, res) {
     const bodyString = JSON.stringify(payload);
     const digest = crypto.createHash('sha256').update(bodyString).digest('base64');
 
-    // 2. Bikin Signature HMAC-SHA256
     const signatureString = `Client-Id:${CLIENT_ID}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${targetPath}\nDigest:${digest}`;
     const signature = crypto.createHmac('sha256', SECRET_KEY).update(signatureString).digest('base64');
 
-    // 3. Tembak ke DOKU
     const response = await fetch(DOKU_URL, {
       method: 'POST',
       headers: {
@@ -58,7 +55,12 @@ export default async function handler(req, res) {
     });
 
     const data = await response.json();
-    res.status(200).json(data);
+    
+    if (response.ok) {
+      res.status(200).json(data);
+    } else {
+      res.status(response.status).json({ error: data.error || data.message || "Gagal membuat transaksi DOKU" });
+    }
 
   } catch (error) {
     res.status(500).json({ error: error.message });
