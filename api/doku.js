@@ -10,12 +10,13 @@ export default async function handler(req, res) {
   // ==========================================
   const CLIENT_ID = "BRN-0215-1796946090001";
   const SECRET_KEY = "doku_key_c5a782cf1b854a86891d29a3df5bf1cb"; 
-  const DOKU_URL = "https://api.doku.com/checkout/v1/payment"; // URL PRODUCTION
+  const DOKU_URL = "https://api.doku.com/checkout/v1/payment"; // Production
   const targetPath = "/checkout/v1/payment";
   // ==========================================
 
   try {
     const requestId = crypto.randomUUID();
+    // Format timestamp: 2026-12-12T09:28:00Z (ISO 8601)
     const requestTimestamp = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 
     const payload = {
@@ -23,7 +24,7 @@ export default async function handler(req, res) {
         invoice_number: invoice_number,
         amount: parseInt(amount),
         currency: "IDR",
-        callback_url: "https://panel-zero-two.vercel.app/api/webhook-doku" // Ganti link Vercel Redz
+        callback_url: "https://panel-zero-baf2.vercel.app/api/webhook-doku" // Ganti link Vercel Redz
       },
       payment: {
         payment_due_date: 60,
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
     const bodyString = JSON.stringify(payload);
     const digest = crypto.createHash('sha256').update(bodyString).digest('base64');
 
+    // Signature String harus persis format ini
     const signatureString = `Client-Id:${CLIENT_ID}\nRequest-Id:${requestId}\nRequest-Timestamp:${requestTimestamp}\nRequest-Target:${targetPath}\nDigest:${digest}`;
     const signature = crypto.createHmac('sha256', SECRET_KEY).update(signatureString).digest('base64');
 
